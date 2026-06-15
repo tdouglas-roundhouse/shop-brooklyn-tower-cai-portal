@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHoP Architects — CAi Intelligence Portal | Roundhouse Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue: #0098D8; --blue-light: #E6F5FC; --blue-mid: #B3DFF2;
+  --charcoal: #4A4A4A; --navy: #1A2B3C; --warm-gray: #9B9B9B;
+  --white: #FFFFFF; --off-white: #F8F8F8; --border: rgba(0,0,0,0.08); --border-med: rgba(0,0,0,0.12);
+  --amber: #D4820A; --amber-light: #FDF3E0; --red: #C0392B; --red-light: #FBEAEA;
+  --green: #2E7D4F; --green-light: #E8F5EE;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--off-white); color: var(--charcoal); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 224px; flex-shrink: 0; background: var(--navy); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 20; overflow-y: auto; }
+.sidebar-logo { padding: 1.4rem 1.4rem 1.1rem; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.logo-row { display: flex; align-items: center; gap: 9px; margin-bottom: 3px; }
+.logo-mark { font-size: 19px; font-weight: 600; color:#fff; letter-spacing:-0.01em; }
+.logo-sub { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; text-transform: uppercase; }
+.hier-section { padding: 0.9rem 1.4rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.hier-label { font-size: 9px; font-weight: 500; color: rgba(255,255,255,0.2); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 7px; }
+.hier-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; padding: 3px 5px; border-radius: 4px; }
+.hier-row.active { background: rgba(0,152,216,0.12); }
+.hier-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.hier-text { font-size: 12px; color: rgba(255,255,255,0.55); }
+.hier-row.active .hier-text { color: #fff; font-weight: 500; }
+.hier-row.active .hier-dot { background: var(--blue); }
+.hier-sub { padding-left: 14px; }
+.nav-section { padding: 1.0rem 0 0.3rem; }
+.nav-label { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.2); letter-spacing: 0.1em; text-transform: uppercase; padding: 0 1.4rem 0.4rem; display: block; }
+.nav-btn { display: flex; align-items: center; gap: 9px; padding: 0.5rem 1.4rem; font-size: 12.5px; color: rgba(255,255,255,0.45); cursor: pointer; border-left: 2px solid transparent; transition: all 0.13s; background: none; border:none; width: 100%; text-align: left; font-family: 'DM Sans', sans-serif; }
+.nav-btn:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+.nav-btn.active { color: #fff; border-left-color: var(--blue); background: rgba(0,152,216,0.1); font-weight: 500; }
+.nav-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.4; flex-shrink: 0; }
+.nav-btn.active .nav-dot { background: var(--blue); opacity: 1; }
+.nav-new { font-size: 9px; font-weight: 600; background: var(--blue); color: #fff; padding: 1px 5px; border-radius: 3px; letter-spacing: 0.04em; margin-left: auto; }
+.nav-soon { font-size: 9px; font-weight: 500; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.4); padding: 1px 5px; border-radius: 3px; margin-left: auto; }
+.sidebar-footer { margin-top: auto; padding: 1.0rem 1.4rem 1.3rem; border-top: 1px solid rgba(255,255,255,0.07); }
+.firm-chip { background: rgba(0,152,216,0.1); border: 1px solid rgba(0,152,216,0.2); border-radius: var(--r-sm); padding: 0.6rem 0.8rem; }
+.chip-label { font-size: 9px; color: rgba(255,255,255,0.28); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 2px; }
+.chip-name { font-size: 13px; color: #fff; font-weight: 500; }
+.chip-meta { font-size: 11px; color: var(--blue); margin-top: 1px; }
+.main { margin-left: 224px; padding: 2rem 2.25rem 5rem; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.4rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--border); }
+.eyebrow { font-size: 11px; font-weight: 500; color: var(--blue); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem; }
+.page-title { font-size: 22px; font-weight: 300; color: var(--navy); letter-spacing: -0.025em; margin-bottom: 0.15rem; line-height: 1.2; }
+.page-meta { font-size: 13px; color: var(--warm-gray); }
+.header-right { text-align: right; flex-shrink: 0; }
+.as-of { font-size: 12px; color: var(--warm-gray); margin-bottom: 5px; }
+.live-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--blue-light); color: var(--blue); font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--blue-mid); }
+.pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: pulse 2s ease-in-out infinite; flex-shrink: 0; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.2} }
+.hier-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.hier-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 12px; border: 1px solid var(--border-med); background: var(--white); color: var(--warm-gray); }
+.hier-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 500; }
+.hier-pill .hp-count { font-size: 10px; opacity: 0.6; font-family: 'DM Mono', monospace; }
+.hier-sep { color: var(--warm-gray); font-size: 12px; }
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.17s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)} }
+.metrics-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 11px; margin-bottom: 1.4rem; }
+.metric-card { background: var(--white); border: 1px solid var(--border); border-top: 2px solid var(--border-med); border-radius: var(--r-md); padding: 0.95rem 1.1rem; }
+.metric-card.accent { border-top-color: var(--blue); }
+.metric-card.warn { border-top-color: var(--amber); }
+.metric-card.risk { border-top-color: var(--red); }
+.metric-card.good { border-top-color: var(--green); }
+.metric-card.muted { opacity: 0.6; }
+.m-label { font-size: 11px; color: var(--warm-gray); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem; }
+.m-value { font-size: 26px; font-weight: 300; color: var(--navy); letter-spacing: -0.025em; line-height: 1; margin-bottom: 0.2rem; }
+.m-unit { font-size: 13px; color: var(--warm-gray); font-weight: 400; }
+.m-sub { font-size: 12px; color: var(--warm-gray); }
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 1.15rem; margin-bottom: 12px; }
+.card:last-child { margin-bottom: 0; }
+.card-title { font-size: 11px; font-weight: 500; color: var(--warm-gray); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.9rem; }
+.card-note { font-size: 12px; color: var(--warm-gray); font-style: italic; margin-top: 0.7rem; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.insight-block { border-left: 2px solid var(--border-med); padding: 0.85rem 1.0rem; margin-bottom: 2px; background: var(--white); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.insight-block.risk { border-left-color: var(--red); background: var(--red-light); }
+.insight-block.warn { border-left-color: var(--amber); background: var(--amber-light); }
+.insight-block.good { border-left-color: var(--green); background: var(--green-light); }
+.insight-block.info { border-left-color: var(--blue); background: var(--blue-light); }
+.insight-title { font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 0.25rem; }
+.insight-body { font-size: 13px; color: var(--charcoal); line-height: 1.7; }
+.bar-row { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+.bar-label { font-size: 12px; color: var(--charcoal); width: 160px; flex-shrink: 0; text-align: right; }
+.bar-track { flex: 1; height: 6px; background: var(--off-white); border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
+.bar-fill { height: 100%; border-radius: 3px; }
+.bar-val { font-size: 12px; color: var(--warm-gray); font-family: 'DM Mono', monospace; min-width: 44px; }
+.bar-badge { font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 20px; white-space: nowrap; }
+.badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.badge-risk { background: var(--red-light); color: var(--red); border: 1px solid rgba(192,57,43,0.18); }
+.badge-warn { background: var(--amber-light); color: var(--amber); border: 1px solid rgba(212,130,10,0.18); }
+.badge-ok { background: var(--green-light); color: var(--green); border: 1px solid rgba(46,125,79,0.18); }
+.badge-info { background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue-mid); }
+.chart-wrap { position: relative; width: 100%; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; font-size: 10px; font-weight: 500; color: var(--warm-gray); text-transform: uppercase; letter-spacing: 0.07em; padding: 0 0.7rem 0.55rem 0; border-bottom: 1px solid var(--border); }
+.data-table th.right { text-align: right; }
+.data-table td { padding: 0.6rem 0.7rem 0.6rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table td.right { text-align: right; }
+.mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--charcoal); }
+.memo-header { background: var(--navy); border-radius: var(--r-md); padding: 1.3rem 1.5rem; margin-bottom: 1.3rem; display: flex; justify-content: space-between; align-items: flex-start; }
+.memo-eyebrow { font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+.memo-title { font-size: 16px; font-weight: 300; color: #fff; letter-spacing: -0.02em; margin-bottom: 0.15rem; }
+.memo-sub { font-size: 12px; color: rgba(255,255,255,0.36); }
+.section-label { font-size: 11px; font-weight: 500; color: var(--warm-gray); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.7rem; }
+hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 9px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--warm-gray); }
+.legend-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.empty-state { background: var(--white); border: 1px dashed var(--border-med); border-radius: var(--r-md); padding: 2.4rem 1.5rem; text-align: center; }
+.empty-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--blue-light); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem; color: var(--blue); font-size: 20px; }
+.empty-title { font-size: 15px; font-weight: 500; color: var(--navy); margin-bottom: 0.3rem; }
+.empty-body { font-size: 13px; color: var(--warm-gray); max-width: 440px; margin: 0 auto; line-height: 1.6; }
+.portal-footer { margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.footer-brand { font-size: 12px; color: var(--warm-gray); }
+.footer-brand strong { color: var(--navy); }
+.footer-conf { font-size: 11px; color: var(--warm-gray); font-style: italic; }
+#pw-gate { position:fixed;inset:0;background:#0A1628;display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:1.1rem; }
+#pw-gate.hidden { display:none; }
+.pw-logo { font-size:15px;font-weight:600;color:#fff;letter-spacing:0.06em; }
+.pw-sub { font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:0.06em;margin-top:-0.7rem; }
+.pw-box { background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:1.8rem 2.2rem;display:flex;flex-direction:column;gap:0.9rem;min-width:280px; }
+.pw-label { font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em; }
+.pw-input { background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:9px 13px;color:#fff;font-size:14px;font-family:inherit;outline:none;width:100%; }
+.pw-input:focus { border-color:#0098D8; }
+.pw-btn { background:#0098D8;border:none;border-radius:6px;padding:9px 13px;color:#fff;font-size:14px;font-family:inherit;font-weight:500;cursor:pointer; }
+.pw-error { font-size:12px;color:#C0392B;text-align:center;min-height:15px; }
+@media (max-width:860px) {
+  .sidebar { transform:translateX(-100%);transition:transform 0.25s ease;z-index:100; }
+  .sidebar.open { transform:translateX(0); }
+  .hamburger { display:flex!important; }
+  .main { margin-left:0;padding:1rem;padding-top:58px; }
+  .metrics-grid { grid-template-columns:repeat(2,1fr); }
+  .two-col { grid-template-columns:1fr; }
+  .page-header,.memo-header { flex-direction:column;gap:0.6rem; }
+}
+@media (min-width:861px) { .hamburger { display:none!important; } }
+</style>
+</head>
+<body>
+
+<div id="pw-gate">
+  <div class="pw-logo">Roundhouse Labs</div>
+  <div class="pw-sub">CAi Intelligence Portal</div>
+  <div class="pw-box">
+    <div class="pw-label">Access code</div>
+    <input type="password" class="pw-input" id="pwInput" placeholder="Enter code" onkeydown="if(event.key==='Enter')checkPw()">
+    <button class="pw-btn" onclick="checkPw()">Enter portal</button>
+    <div class="pw-error" id="pwError"></div>
+  </div>
+</div>
+
+<div class="layout">
+<button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Menu" style="display:none;position:fixed;top:12px;left:12px;z-index:101;width:38px;height:38px;border-radius:8px;background:var(--navy);border:none;cursor:pointer;flex-direction:column;gap:4px;padding:9px;align-items:center;justify-content:center;">
+  <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px;"></span>
+  <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px;"></span>
+  <span style="display:block;width:18px;height:2px;background:#fff;border-radius:2px;"></span>
+</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-row"><span class="logo-mark">Roundhouse</span></div>
+    <div class="logo-sub">CAi Portal</div>
+  </div>
+  <div class="hier-section">
+    <div class="hier-label">Navigate by</div>
+    <div class="hier-row"><div class="hier-dot" style="background:rgba(255,255,255,0.25);"></div><span class="hier-text">SHoP Architects</span></div>
+    <div class="hier-sub">
+      <div class="hier-row"><div class="hier-dot" style="background:rgba(255,255,255,0.25);"></div><span class="hier-text">New York Studio</span></div>
+      <div class="hier-sub">
+        <div class="hier-row active"><div class="hier-dot"></div><span class="hier-text">Brooklyn Tower</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <span class="nav-label">Project views</span>
+    <button class="nav-btn active" onclick="showPanel('overview',this)"><span class="nav-dot"></span>Project overview</button>
+    <button class="nav-btn" onclick="showPanel('skyview',this)"><span class="nav-dot"></span>SkyView <span class="nav-new">NEW</span></button>
+  </div>
+  <div class="nav-section">
+    <span class="nav-label">CA intelligence</span>
+    <button class="nav-btn" onclick="showPanel('submittals',this)"><span class="nav-dot"></span>Submittal health</button>
+    <button class="nav-btn" onclick="showPanel('reviewers',this)"><span class="nav-dot"></span>Reviewer analytics</button>
+    <button class="nav-btn" onclick="showPanel('rfihealth',this)"><span class="nav-dot"></span>RFI health <span class="nav-soon">SOON</span></button>
+    <button class="nav-btn" onclick="showPanel('mitigation',this)"><span class="nav-dot"></span>Risk mitigation</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="firm-chip">
+      <div class="chip-label">Active project</div>
+      <div class="chip-name">Brooklyn Tower</div>
+      <div class="chip-meta" id="firmChipMeta">3,937 submittals · GC: Westbuilt</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">CAi Intelligence Portal</div>
+      <div class="page-title" id="pageTitle">Brooklyn Tower — Project Overview</div>
+      <div class="page-meta" id="pageMeta">SHoP Architects · GC: Westbuilt · 3,937 submittals · 2017–2024</div>
+    </div>
+    <div class="header-right">
+      <div class="as-of">Data through 2024</div>
+      <div class="live-badge"><span class="pulse"></span> CAi active</div>
+    </div>
+  </div>
+
+  <div class="hier-nav">
+    <span class="hier-pill">SHoP Architects</span>
+    <span class="hier-sep">&rsaquo;</span>
+    <span class="hier-pill">New York Studio</span>
+    <span class="hier-sep">&rsaquo;</span>
+    <span class="hier-pill active">Brooklyn Tower <span class="hp-count">3,937</span></span>
+  </div>
+
+  <!-- PANEL 1 — OVERVIEW -->
+  <div id="overview" class="panel active">
+    <div class="metrics-grid">
+      <div class="metric-card accent"><div class="m-label">Total submittals</div><div class="m-value">3,937</div><div class="m-sub">2017–2024</div></div>
+      <div class="metric-card warn"><div class="m-label">Resubmit rate</div><div class="m-value">19.4<span class="m-unit">%</span></div><div class="m-sub">vs. Praxis3 baseline 10.8%</div></div>
+      <div class="metric-card warn"><div class="m-label">Avg review cycle</div><div class="m-value">29.0<span class="m-unit">d</span></div><div class="m-sub">vs. Praxis3 baseline 14.6d</div></div>
+      <div class="metric-card risk"><div class="m-label">Open submittals</div><div class="m-value">46</div><div class="m-sub">Pending architect action</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Submittal volume by year</div>
+      <div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:#B3DFF2;"></span>Submittals</span></div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="annualChart"></canvas></div>
+      <div class="card-note" id="annualNote"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Submittal volume by CSI division</div>
+        <div class="chart-wrap" style="height:230px;"><canvas id="csiVolChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Submittals by type</div>
+        <div class="chart-wrap" style="height:230px;"><canvas id="typeChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">CSI division detail <span style="font-weight:400;color:var(--warm-gray);font-size:10px;margin-left:6px;">Volume · resubmit rate · review cycle</span></div>
+      <table class="data-table">
+        <thead><tr><th>CSI division</th><th class="right">Submittals</th><th class="right">Resubmit rate</th><th class="right">Avg review</th><th class="right">Signal</th></tr></thead>
+        <tbody id="csiTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PANEL 2 — SKYVIEW -->
+  <div id="skyview" class="panel">
+    <div class="memo-header">
+      <div>
+        <div class="memo-eyebrow">SkyView — Project CA command view</div>
+        <div class="memo-title">Brooklyn Tower — CA performance at a glance</div>
+        <div class="memo-sub">Firm &rarr; Studio &rarr; Project · Brooklyn Tower is SHoP's first connected project</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:3px;">Hierarchy level</div>
+        <div style="font-size:18px;font-weight:500;color:#0098D8;">Project</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">1 of 1 connected</div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card accent"><div class="m-label">Submittals reviewed</div><div class="m-value">3,937</div><div class="m-sub">Full CA history loaded</div></div>
+      <div class="metric-card risk"><div class="m-label">Highest-resubmit division</div><div class="m-value" style="font-size:18px;">Communications<span class="m-unit" style="display:block;font-size:13px;margin-top:3px;">36.4% resubmit</span></div><div class="m-sub">Above project avg of 19.4%</div></div>
+      <div class="metric-card warn"><div class="m-label">Slowest division</div><div class="m-value" style="font-size:18px;">Masonry<span class="m-unit" style="display:block;font-size:13px;margin-top:3px;">46.0d review</span></div><div class="m-sub">Vs. project avg of 29.0d</div></div>
+      <div class="metric-card accent"><div class="m-label">Reviewers active</div><div class="m-value">8</div><div class="m-sub">Across CA lifecycle</div></div>
+    </div>
+
+    <div class="section-label">What SkyView surfaces on Brooklyn Tower</div>
+    <div id="skyviewInsights" style="margin-bottom:1.2rem;"></div>
+
+    <div class="insight-block info">
+      <div class="insight-title">SkyView is built to scale from one project to a portfolio</div>
+      <div class="insight-body">This is the project-level view. As SHoP connects additional projects, SkyView rolls these same signals up to the studio and firm level, so a principal can compare Brooklyn Tower against every other active job from a single screen. The structure is in place. It populates as the projects connect.</div>
+    </div>
+  </div>
+
+  <!-- PANEL 3 — SUBMITTAL HEALTH -->
+  <div id="submittals" class="panel">
+    <div class="metrics-grid">
+      <div class="metric-card accent"><div class="m-label">Total submittals</div><div class="m-value">3,937</div><div class="m-sub">2017–2024</div></div>
+      <div class="metric-card warn"><div class="m-label">Resubmit rate</div><div class="m-value">19.4%</div><div class="m-sub">Revise &amp; resubmit + rejected</div></div>
+      <div class="metric-card warn"><div class="m-label">Avg review cycle</div><div class="m-value">29.0d</div><div class="m-sub">Sent to returned</div></div>
+      <div class="metric-card risk"><div class="m-label">Open submittals</div><div class="m-value">46</div><div class="m-sub">Pending architect action</div></div>
+    </div>
+
+    <div class="section-label">Key submittal signals</div>
+    <div id="submittalSignals" style="margin-bottom:1.4rem;"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Volume + resubmit rate by CSI division</div>
+        <div style="font-size:11px;color:var(--warm-gray);margin-bottom:9px;">Volume (bar) · Resubmit % (badge)</div>
+        <div id="csiBarRows"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Architect action distribution</div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="actionChart"></canvas></div>
+        <hr>
+        <div class="card-title">Review cycle by CSI division</div>
+        <div class="chart-wrap" style="height:170px;"><canvas id="reviewTimeChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4 — REVIEWER ANALYTICS -->
+  <div id="reviewers" class="panel">
+    <div class="section-label">Reviewer load &amp; performance — Brooklyn Tower</div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th>Reviewer</th><th class="right">Review steps</th><th class="right">Resubmit issued</th><th class="right">Avg cycle</th><th>Load</th></tr></thead>
+        <tbody id="reviewerTableBody"></tbody>
+      </table>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Review volume by team member</div>
+        <div class="chart-wrap" style="height:240px;"><canvas id="reviewerVolChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Resubmit rate vs. review cycle</div>
+        <div class="chart-wrap" style="height:240px;"><canvas id="reviewerScatterChart"></canvas></div>
+        <div class="card-note">Upper-left = fast but high resubmit. Lower-right = thorough but slow. Lower-left = benchmark.</div>
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:4px;">What the reviewer data tells you</div>
+    <div id="resourceSignals" style="margin-bottom:1.4rem;"></div>
+  </div>
+
+  <!-- PANEL 5 — RFI HEALTH (placeholder) -->
+  <div id="rfihealth" class="panel">
+    <div class="empty-state">
+      <div class="empty-icon">&#9633;</div>
+      <div class="empty-title">RFI data loads on connection</div>
+      <div class="empty-body">The Brooklyn Tower RFI history has not yet been synced. Once the RFI export is connected through the CA Bridge, this view populates with response-time analysis, CSI-division RFI load, open-RFI tracking, and the RFI&ndash;submittal correlation signal &mdash; the same depth shown today on the submittal side.</div>
+    </div>
+  </div>
+
+  <!-- PANEL 6 — RISK MITIGATION -->
+  <div id="mitigation" class="panel">
+    <div class="memo-header">
+      <div>
+        <div class="memo-eyebrow">Risk mitigation intelligence</div>
+        <div class="memo-title">From insight to action — Brooklyn Tower</div>
+        <div class="memo-sub">CAi recommendations grounded in 3,937 submittal records</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:3px;">CAi confidence</div>
+        <div style="font-size:20px;font-weight:600;color:#0098D8;">HIGH</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.38);margin-top:2px;">3,937 records · single-project baseline</div>
+      </div>
+    </div>
+    <div class="section-label">Where submittal patterns signal coordination friction</div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th style="width:150px;">Division</th><th style="width:210px;">Pattern identified</th><th>Recommended action</th><th class="right" style="width:80px;">Priority</th></tr></thead>
+        <tbody id="mitigationBody"></tbody>
+      </table>
+    </div>
+    <div class="insight-block info" style="margin-top:1.2rem;">
+      <div class="insight-title">These recommendations sharpen as RFI data connects</div>
+      <div class="insight-body">Submittal patterns alone identify where review friction concentrates. When the Brooklyn Tower RFI history is connected, CAi cross-references RFI clusters against these same divisions to separate drawing-quality issues from contractor-submission issues &mdash; the distinction that determines whether the fix is a drawing standard or a contract term.</div>
+    </div>
+  </div>
+
+  <div class="portal-footer">
+    <div class="footer-brand"><strong>Roundhouse Labs</strong> · CAi Intelligence Platform · roundhouselabs.com</div>
+    <div class="footer-conf">Confidential · SHoP Architects · Brooklyn Tower</div>
+  </div>
+</main>
+</div>
+
+<script>
+function checkPw(){
+  var v=document.getElementById('pwInput').value;
+  if(v==='Roundhouse-CAeye!'){document.getElementById('pw-gate').classList.add('hidden');}
+  else{document.getElementById('pwError').textContent='Incorrect code';}
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+function showPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0,0);
+}
+</script>
+
+<script>
+const SHOP = {"projName": "Brooklyn Tower", "projNum": "3470", "gc": "Westbuilt", "firm": "SHoP Architects", "yrStart": 2017, "yrEnd": 2024, "metrics": {"subs": 3937, "rsubRate": 19.4, "avgReview": 29.0, "openSubs": 46, "rfis": 0, "openRFIs": 0, "avgResp": 0}, "csi": [{"CSI": "Concrete", "vol": 688, "rsub": 17.7, "review": 30.9}, {"CSI": "Electrical", "vol": 629, "rsub": 13.0, "review": 23.9}, {"CSI": "HVAC", "vol": 472, "rsub": 21.8, "review": 24.3}, {"CSI": "Plumbing", "vol": 430, "rsub": 18.4, "review": 28.4}, {"CSI": "Fire Suppression", "vol": 365, "rsub": 12.9, "review": 31.5}, {"CSI": "Openings/Glazing", "vol": 339, "rsub": 34.2, "review": 16.3}, {"CSI": "Finishes", "vol": 271, "rsub": 11.8, "review": 40.0}, {"CSI": "Metals", "vol": 252, "rsub": 29.4, "review": 44.9}, {"CSI": "Wood & Plastics", "vol": 163, "rsub": 21.5, "review": 42.0}, {"CSI": "Thermal & Moisture", "vol": 115, "rsub": 24.3, "review": 14.9}, {"CSI": "Conveying", "vol": 41, "rsub": 26.8, "review": 26.4}, {"CSI": "Specialties", "vol": 38, "rsub": 13.2, "review": 38.3}, {"CSI": "Masonry", "vol": 33, "rsub": 15.2, "review": 46.0}, {"CSI": "Earthwork", "vol": 28, "rsub": 3.6, "review": 3.3}, {"CSI": "Communications", "vol": 22, "rsub": 36.4, "review": 9.7}, {"CSI": "Other", "vol": 17, "rsub": 17.6, "review": 15.8}, {"CSI": "Electronic Safety", "vol": 14, "rsub": 42.9, "review": 15.7}, {"CSI": "Equipment", "vol": 13, "rsub": 23.1, "review": 48.2}], "actions": {"Exceptions Noted": 47.4, "For Record Only": 32.2, "Revise and Resubmit": 10.3, "Pending": 6.4, "Reviewed": 3.3, "Rejected": 0.4}, "subByType": [{"type": "Sample", "avg_review": 34.1, "count": 183, "PT": "Sample", "rsub": 21.3}, {"type": "Product Information", "avg_review": 33.6, "count": 811, "PT": "Product Information", "rsub": 16.8}, {"type": "Shop Drawing", "avg_review": 28.6, "count": 2642, "PT": "Shop Drawing", "rsub": 20.2}, {"type": "Document", "avg_review": 20.0, "count": 214, "PT": "Document", "rsub": 16.4}, {"type": "Plans", "avg_review": 18.2, "count": 37, "PT": "Plans", "rsub": 13.5}, {"type": "Other", "avg_review": 16.2, "count": 5, "PT": "Other", "rsub": 20.0}], "reviewers": [{"ReviewerName": "Carncross, Scott", "total": 4026, "rsub": 15.2, "avg_review": 33.5}, {"ReviewerName": "Liang, Anthony", "total": 2329, "rsub": 2.9, "avg_review": 23.3}, {"ReviewerName": "Richards, Sean", "total": 914, "rsub": 7.4, "avg_review": 28.2}, {"ReviewerName": "Padovano, Carmine", "total": 659, "rsub": 9.0, "avg_review": 13.2}, {"ReviewerName": "Pun, Johnson", "total": 451, "rsub": 14.6, "avg_review": 32.2}, {"ReviewerName": "Wong, Tim", "total": 361, "rsub": 14.7, "avg_review": 13.8}, {"ReviewerName": "Wilmers, Markus", "total": 249, "rsub": 26.5, "avg_review": 10.3}, {"ReviewerName": "Cassel, Liana", "total": 240, "rsub": 3.8, "avg_review": 37.4}], "annual": [{"year": 2017, "rfis": 0, "subs": 1}, {"year": 2018, "rfis": 0, "subs": 2}, {"year": 2019, "rfis": 0, "subs": 546}, {"year": 2020, "rfis": 0, "subs": 1350}, {"year": 2021, "rfis": 0, "subs": 1102}, {"year": 2022, "rfis": 0, "subs": 637}, {"year": 2023, "rfis": 0, "subs": 248}, {"year": 2024, "rfis": 0, "subs": 43}], "peakMonth": 39, "peakVol": 175};
+const PRAXIS = {rsub:10.8, review:14.6};
+
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const TEXT='#9B9B9B',GRID='rgba(0,0,0,0.05)',BLUE='#0098D8',BLUEL='#B3DFF2',GREEN='#2E7D4F',RED='#C0392B',AMBER='#D4820A',NAVY='#1A2B3C';
+const baseScale={ticks:{color:TEXT,font:{size:11,family:"'DM Sans',sans-serif"}},grid:{color:GRID},border:{color:GRID}};
+const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:NAVY,titleColor:'#fff',bodyColor:'rgba(255,255,255,0.7)',padding:10,cornerRadius:6}},scales:{x:baseScale,y:baseScale}};
+
+function colByRsub(v){return v>22?RED:v>15?AMBER:GREEN;}
+function colByReview(v){return v>30?RED:v>22?AMBER:GREEN;}
+function ib(cls,title,body){return '<div class="insight-block '+cls+'"><div class="insight-title">'+title+'</div><div class="insight-body">'+body+'</div></div>';}
+
+// Annual chart
+(function(){
+  var data=SHOP.annual;
+  new Chart(document.getElementById('annualChart'),{type:'bar',
+    data:{labels:data.map(function(d){return d.year.toString();}),datasets:[{data:data.map(function(d){return d.subs;}),backgroundColor:BLUEL,borderRadius:4,borderSkipped:false}]},
+    options:baseOpts});
+  var peak=data.reduce(function(a,b){return b.subs>a.subs?b:a;});
+  document.getElementById('annualNote').textContent='Submittal volume peaked in '+peak.year+' ('+peak.subs.toLocaleString()+' submittals), consistent with the core construction phase. The CA load curve is the shape of the project itself.';
+})();
+
+// CSI volume chart (top 10)
+(function(){
+  var d=SHOP.csi.slice(0,10);
+  new Chart(document.getElementById('csiVolChart'),{type:'bar',
+    data:{labels:d.map(function(x){return x.CSI;}),datasets:[{data:d.map(function(x){return x.vol;}),backgroundColor:BLUE,borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:baseOpts.plugins.tooltip},scales:{x:baseScale,y:{ticks:{color:TEXT,font:{size:10}},grid:{display:false}}}}});
+})();
+
+// Type doughnut
+(function(){
+  var d=SHOP.subByType;
+  new Chart(document.getElementById('typeChart'),{type:'doughnut',
+    data:{labels:d.map(function(x){return x.type;}),datasets:[{data:d.map(function(x){return x.count;}),backgroundColor:[BLUE,BLUEL,AMBER,GREEN,'#9B9B9B','#cfd8dd'],borderWidth:0,hoverOffset:5}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:true,position:'right',labels:{boxWidth:9,boxHeight:9,font:{size:10},color:TEXT,padding:9}},tooltip:baseOpts.plugins.tooltip}}});
+})();
+
+// CSI table
+(function(){
+  var rows=SHOP.csi.map(function(c){
+    var sig = c.rsub>22||c.review>30 ? '<span class="badge badge-risk">Watch</span>' : (c.rsub>15||c.review>22 ? '<span class="badge badge-warn">Monitor</span>' : '<span class="badge badge-ok">Healthy</span>');
+    return '<tr><td><span style="font-weight:500;color:var(--navy);font-size:13px;">'+c.CSI+'</span></td><td class="right mono">'+c.vol.toLocaleString()+'</td><td class="right mono" style="color:'+colByRsub(c.rsub)+'">'+c.rsub+'%</td><td class="right mono" style="color:'+colByReview(c.review)+'">'+c.review+'d</td><td class="right">'+sig+'</td></tr>';
+  }).join('');
+  document.getElementById('csiTableBody').innerHTML=rows;
+})();
+
+// CSI bar rows (submittal panel)
+(function(){
+  var sorted=SHOP.csi.slice().sort(function(a,b){return b.vol-a.vol;}).slice(0,9);
+  var maxVol=sorted[0].vol;
+  document.getElementById('csiBarRows').innerHTML=sorted.map(function(c){
+    var bc=c.rsub>22?'badge-risk':c.rsub>15?'badge-warn':'badge-ok';
+    return '<div class="bar-row"><div class="bar-label" style="width:140px;">'+c.CSI+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(c.vol/maxVol*100)+'%;background:#0098D8;"></div></div><div class="bar-val">'+c.vol.toLocaleString()+'</div><span class="bar-badge '+bc+'">'+c.rsub+'%</span></div>';
+  }).join('');
+})();
+
+// Action doughnut
+(function(){
+  var a=SHOP.actions; var labels=Object.keys(a); var vals=labels.map(function(k){return a[k];});
+  var cmap={'Exceptions Noted':AMBER,'For Record Only':BLUEL,'Reviewed':GREEN,'Revise and Resubmit':RED,'Pending':'#9B9B9B','Rejected':NAVY};
+  new Chart(document.getElementById('actionChart'),{type:'doughnut',
+    data:{labels:labels,datasets:[{data:vals,backgroundColor:labels.map(function(l){return cmap[l]||BLUE;}),borderWidth:0,hoverOffset:5}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:true,position:'right',labels:{boxWidth:9,boxHeight:9,font:{size:10},color:TEXT,padding:8}},tooltip:baseOpts.plugins.tooltip}}});
+})();
+
+// Review time by CSI
+(function(){
+  var d=SHOP.csi.slice().filter(function(c){return c.vol>=20;}).sort(function(a,b){return b.review-a.review;}).slice(0,9);
+  new Chart(document.getElementById('reviewTimeChart'),{type:'bar',
+    data:{labels:d.map(function(x){return x.CSI;}),datasets:[{data:d.map(function(x){return x.review;}),backgroundColor:d.map(function(x){return colByReview(x.review);}),borderRadius:3,borderSkipped:false}]},
+    options:{...baseOpts,scales:{x:{...baseScale,ticks:{...baseScale.ticks,maxRotation:42,font:{size:10}}},y:{...baseScale,ticks:{...baseScale.ticks,callback:function(v){return v+'d';}}}}}});
+})();
+
+// Reviewer table
+(function(){
+  var revs=SHOP.reviewers; var maxT=revs[0].total;
+  document.getElementById('reviewerTableBody').innerHTML=revs.map(function(r){
+    var rc=r.rsub>20?RED:r.rsub>12?AMBER:GREEN;
+    var cc=r.avg_review>30?RED:r.avg_review>22?AMBER:GREEN;
+    return '<tr><td><span style="font-weight:500;color:var(--navy);">'+r.ReviewerName+'</span></td><td class="right mono">'+r.total.toLocaleString()+'</td><td class="right mono" style="color:'+rc+'">'+r.rsub+'%</td><td class="right mono" style="color:'+cc+'">'+r.avg_review+'d</td><td><div style="display:flex;align-items:center;gap:6px;"><div style="width:60px;height:5px;background:var(--off-white);border-radius:2px;border:1px solid var(--border);overflow:hidden;"><div style="height:100%;width:'+Math.round(r.total/maxT*100)+'%;background:#0098D8;"></div></div></div></td></tr>';
+  }).join('');
+})();
+
+// Reviewer volume bar
+(function(){
+  var d=SHOP.reviewers;
+  new Chart(document.getElementById('reviewerVolChart'),{type:'bar',
+    data:{labels:d.map(function(x){return x.ReviewerName.split(',')[0];}),datasets:[{data:d.map(function(x){return x.total;}),backgroundColor:BLUE,borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:baseOpts.plugins.tooltip},scales:{x:baseScale,y:{ticks:{color:TEXT,font:{size:10}},grid:{display:false}}}}});
+})();
+
+// Reviewer scatter
+(function(){
+  var d=SHOP.reviewers;
+  new Chart(document.getElementById('reviewerScatterChart'),{type:'scatter',
+    data:{datasets:[{data:d.map(function(x){return {x:x.avg_review,y:x.rsub,r:Math.max(5,Math.sqrt(x.total)/3)};}),backgroundColor:'rgba(0,152,216,0.55)',borderColor:BLUE}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:NAVY,titleColor:'#fff',bodyColor:'rgba(255,255,255,0.7)',padding:9,cornerRadius:6,callbacks:{label:function(ctx){var p=d[ctx.dataIndex];return p.ReviewerName+': '+p.avg_review+'d, '+p.rsub+'% resubmit';}}}},scales:{x:{...baseScale,title:{display:true,text:'Avg review cycle (days)',color:TEXT,font:{size:10}}},y:{...baseScale,title:{display:true,text:'Resubmit issued (%)',color:TEXT,font:{size:10}},ticks:{...baseScale.ticks,callback:function(v){return v+'%';}}}}}});
+})();
+
+// SkyView insights
+(function(){
+  var csi=SHOP.csi;
+  var worstR=csi.filter(function(c){return c.vol>=20;}).sort(function(a,b){return b.rsub-a.rsub;})[0];
+  var slow=csi.filter(function(c){return c.vol>=20;}).sort(function(a,b){return b.review-a.review;})[0];
+  var topVol=csi.slice().sort(function(a,b){return b.vol-a.vol;})[0];
+  var blocks='';
+  blocks+=ib('risk',worstR.CSI+' carries the highest resubmit rate at '+worstR.rsub+'%',
+    worstR.CSI+' submittals are returned for revision at '+worstR.rsub+'%, well above Brooklyn Tower\'s '+SHOP.metrics.rsubRate+'% project average and the Praxis3 portfolio baseline of '+PRAXIS.rsub+'%. Across '+worstR.vol.toLocaleString()+' submittals in this division, that is a concentration worth a coordination conversation with the relevant trade before the next package cycle.');
+  blocks+=ib('warn',slow.CSI+' has the longest review cycle at '+slow.review+' days',
+    slow.CSI+' submittals take '+slow.review+' days on average from sent to returned, against a project average of '+SHOP.metrics.avgReview+' days. On a compressed schedule this division is likely sitting on the critical path. An earlier-filing requirement or a designated backup reviewer would reduce schedule exposure without adding headcount.');
+  blocks+=ib('info',topVol.CSI+' is the heaviest division by volume ('+topVol.vol.toLocaleString()+' submittals)',
+    topVol.CSI+' represents the largest share of CA review load on Brooklyn Tower. At '+topVol.rsub+'% resubmit it is running near the project average, so the issue here is throughput rather than quality. This is where review-cycle time has the largest aggregate impact on the schedule.');
+  document.getElementById('skyviewInsights').innerHTML=blocks;
+})();
+
+// Submittal signals
+(function(){
+  var m=SHOP.metrics; var csi=SHOP.csi;
+  var worstR=csi.filter(function(c){return c.vol>=20;}).sort(function(a,b){return b.rsub-a.rsub;})[0];
+  var slow=csi.filter(function(c){return c.vol>=20;}).sort(function(a,b){return b.review-a.review;})[0];
+  var blocks='';
+  blocks+=ib('risk','Project resubmit rate of '+m.rsubRate+'% runs above the Praxis3 portfolio baseline of '+PRAXIS.rsub+'%',
+    'Nearly one in five Brooklyn Tower submittals required a revise-and-resubmit or rejection. Each resubmit is an unpriced review event, typically several hours of architect time that a flat CA fee does not capture. The pattern is concentrated, not uniform, which means it is addressable division by division rather than across the board.');
+  blocks+=ib('warn','Average review cycle of '+m.avgReview+' days is roughly double the Praxis3 baseline of '+PRAXIS.review+' days',
+    'The Brooklyn Tower review cycle reflects the coordination complexity of a high-rise tower with dense MEP and structural scope. Knowing the cycle by division lets the CA team set realistic turnaround commitments in the submittal schedule rather than defending a single firm-wide number.');
+  blocks+=ib('info',worstR.CSI+' and '+slow.CSI+' are the two divisions to watch',
+    worstR.CSI+' drives resubmit volume; '+slow.CSI+' drives review-cycle time. These are different problems with different fixes. Surfacing them separately is what lets a CA lead act on the right one.');
+  document.getElementById('submittalSignals').innerHTML=blocks;
+})();
+
+// Reviewer signals
+(function(){
+  var revs=SHOP.reviewers;
+  var top=revs[0];
+  var slowest=revs.slice().sort(function(a,b){return b.avg_review-a.avg_review;})[0];
+  var fastest=revs.slice().filter(function(r){return r.total>=200;}).sort(function(a,b){return a.avg_review-b.avg_review;})[0];
+  var blocks='';
+  blocks+=ib('info',top.ReviewerName.split(',')[0]+' has handled '+top.total.toLocaleString()+' review steps — the deepest CA knowledge on this project',
+    'That volume represents a significant concentration of institutional knowledge about Brooklyn Tower\'s submittal history. It is also single-point-of-failure risk: when '+top.ReviewerName.split(',')[0]+' rolls off, that review judgment does not transfer automatically. CAi makes the concentration visible so staffing can be planned against it.');
+  if(fastest){blocks+=ib('good',fastest.ReviewerName.split(',')[0]+' pairs a '+fastest.avg_review+'-day cycle with a '+fastest.rsub+'% resubmit rate',
+    'The fastest sustained reviewer on the project is not trading speed for quality. Worth understanding what is different about their intake workflow and whether it can be standardized across the team.');}
+  blocks+=ib('warn',slowest.ReviewerName.split(',')[0]+' runs the longest average cycle at '+slowest.avg_review+' days',
+    'On any package where '+slowest.ReviewerName.split(',')[0]+' is the primary reviewer under schedule pressure, this cycle time is the constraint. Pairing them with a faster secondary reviewer on time-critical divisions would reduce exposure.');
+  document.getElementById('resourceSignals').innerHTML=blocks;
+})();
+
+// Mitigation table
+(function(){
+  var csi=SHOP.csi.filter(function(c){return c.vol>=20;});
+  var byR=csi.slice().sort(function(a,b){return b.rsub-a.rsub;});
+  var bySlow=csi.slice().sort(function(a,b){return b.review-a.review;});
+  var picks=[]; var seen={};
+  function add(c,pattern,action,pri){ if(seen[c.CSI])return; seen[c.CSI]=1; picks.push({c:c,pattern:pattern,action:action,pri:pri}); }
+  add(byR[0],'Highest resubmit rate at '+byR[0].rsub+'% across '+byR[0].vol.toLocaleString()+' submittals','Require a pre-submission checklist confirming shop drawings are checked against CDs before filing. Most first-cycle resubmittals in this division are avoidable at intake.','Critical');
+  add(bySlow[0],'Longest review cycle at '+bySlow[0].review+' days','Mandate early filing for this division and designate a backup reviewer so it does not sit on the critical path on a compressed schedule.','Critical');
+  add(byR[1],'Resubmit rate of '+byR[1].rsub+'% above project average','Add a pre-submittal coordination touchpoint with the trade before packages over 10 items are filed.','High');
+  add(bySlow[1],'Review cycle of '+bySlow[1].review+' days','Add an explicit review-time allowance for this division in the CA section of the fee proposal.','High');
+  var rows=picks.slice(0,5).map(function(p){
+    var pb=p.pri==='Critical'?'badge-risk':p.pri==='High'?'badge-warn':'badge-ok';
+    return '<tr><td><span style="font-weight:500;color:var(--navy);font-size:12px;">'+p.c.CSI+'</span></td><td style="font-size:11px;color:var(--charcoal);">'+p.pattern+'</td><td style="font-size:11px;color:var(--charcoal);">'+p.action+'</td><td class="right"><span class="badge '+pb+'">'+p.pri+'</span></td></tr>';
+  }).join('');
+  document.getElementById('mitigationBody').innerHTML=rows;
+})();
+</script>
+</body>
+</html>
