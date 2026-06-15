@@ -188,7 +188,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
     <span class="nav-label">CA intelligence</span>
     <button class="nav-btn" onclick="showPanel('submittals',this)"><span class="nav-dot"></span>Submittal health</button>
     <button class="nav-btn" onclick="showPanel('reviewers',this)"><span class="nav-dot"></span>Reviewer analytics</button>
-    <button class="nav-btn" onclick="showPanel('rfihealth',this)"><span class="nav-dot"></span>RFI health <span class="nav-soon">SOON</span></button>
+    <button class="nav-btn" onclick="showPanel('rfihealth',this)"><span class="nav-dot"></span>RFI health</button>
+    <button class="nav-btn" onclick="showPanel('correlation',this)"><span class="nav-dot"></span>RFI &middot; submittal signal <span class="nav-new">NEW</span></button>
     <button class="nav-btn" onclick="showPanel('mitigation',this)"><span class="nav-dot"></span>Risk mitigation</button>
   </div>
   <div class="sidebar-footer">
@@ -205,7 +206,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
     <div>
       <div class="eyebrow">CAi Intelligence Portal</div>
       <div class="page-title" id="pageTitle">Brooklyn Tower — Project Overview</div>
-      <div class="page-meta" id="pageMeta">SHoP Architects · GC: Westbuilt · 3,937 submittals · 2017–2024</div>
+      <div class="page-meta" id="pageMeta">SHoP Architects · GC: Westbuilt · 704 RFIs · 3,937 submittals · 2017–2024</div>
     </div>
     <div class="header-right">
       <div class="as-of">Data through 2024</div>
@@ -229,10 +230,16 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
       <div class="metric-card warn"><div class="m-label">Avg review cycle</div><div class="m-value">29.0<span class="m-unit">d</span></div><div class="m-sub">vs. Praxis3 baseline 14.6d</div></div>
       <div class="metric-card risk"><div class="m-label">Open submittals</div><div class="m-value">46</div><div class="m-sub">Pending architect action</div></div>
     </div>
+    <div class="metrics-grid">
+      <div class="metric-card accent"><div class="m-label">Total RFIs</div><div class="m-value">704</div><div class="m-sub">2019–2024</div></div>
+      <div class="metric-card warn"><div class="m-label">Avg RFI response</div><div class="m-value">16.1<span class="m-unit">d</span></div><div class="m-sub">Median 7.0d · vs. Praxis3 7.2d</div></div>
+      <div class="metric-card risk"><div class="m-label">RFIs answered late</div><div class="m-value">36<span class="m-unit">%</span></div><div class="m-sub">Past GC Return By date</div></div>
+      <div class="metric-card risk"><div class="m-label">Open RFIs</div><div class="m-value">17</div><div class="m-sub">Awaiting response</div></div>
+    </div>
 
     <div class="card">
-      <div class="card-title">Submittal volume by year</div>
-      <div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:#B3DFF2;"></span>Submittals</span></div>
+      <div class="card-title">RFI + submittal volume by year</div>
+      <div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:#0098D8;"></span>RFIs</span><span class="legend-item"><span class="legend-swatch" style="background:#B3DFF2;"></span>Submittals</span></div>
       <div class="chart-wrap" style="height:200px;"><canvas id="annualChart"></canvas></div>
       <div class="card-note" id="annualNote"></div>
     </div>
@@ -340,13 +347,53 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
     <div id="resourceSignals" style="margin-bottom:1.4rem;"></div>
   </div>
 
-  <!-- PANEL 5 — RFI HEALTH (placeholder) -->
+  <!-- PANEL 5 — RFI HEALTH -->
   <div id="rfihealth" class="panel">
-    <div class="empty-state">
-      <div class="empty-icon">&#9633;</div>
-      <div class="empty-title">RFI data loads on connection</div>
-      <div class="empty-body">The Brooklyn Tower RFI history has not yet been synced. Once the RFI export is connected through the CA Bridge, this view populates with response-time analysis, CSI-division RFI load, open-RFI tracking, and the RFI&ndash;submittal correlation signal &mdash; the same depth shown today on the submittal side.</div>
+    <div class="metrics-grid">
+      <div class="metric-card accent"><div class="m-label">Total RFIs</div><div class="m-value" id="rm-total">704</div><div class="m-sub">2019–2024</div></div>
+      <div class="metric-card warn"><div class="m-label">Avg response</div><div class="m-value" id="rm-resp">16.1<span class="m-unit">d</span></div><div class="m-sub" id="rm-med">Median 7.0d</div></div>
+      <div class="metric-card risk"><div class="m-label">Answered late</div><div class="m-value" id="rm-late">36<span class="m-unit">%</span></div><div class="m-sub" id="rm-latecount">Past Return By date</div></div>
+      <div class="metric-card warn"><div class="m-label">Open RFIs</div><div class="m-value" id="rm-open">17</div><div class="m-sub">Awaiting response</div></div>
     </div>
+
+    <div class="section-label">Key RFI signals</div>
+    <div id="rfiSignals" style="margin-bottom:1.4rem;"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">RFI volume + avg response by year</div>
+        <div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:#0098D8;"></span>RFIs</span><span class="legend-item"><span class="legend-swatch" style="background:#D4820A;"></span>Avg response (days)</span></div>
+        <div class="chart-wrap" style="height:210px;"><canvas id="rfiAnnualChart"></canvas></div>
+        <div class="card-note" id="rfiAnnualNote"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">RFI volume by discipline</div>
+        <div style="font-size:11px;color:var(--warm-gray);margin-bottom:9px;">Inferred from RFI subject lines · avg response (badge)</div>
+        <div id="rfiDiscRows"></div>
+        <div class="card-note">Discipline is inferred from subject text, not a tagged field in the export. Treat the larger buckets as directional; the structural and envelope clusters are the reliable signals.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 6 — RFI · SUBMITTAL SIGNAL -->
+  <div id="correlation" class="panel">
+    <div class="memo-header">
+      <div>
+        <div class="memo-eyebrow">RFI &middot; submittal signal</div>
+        <div class="memo-title">Where questions and packages move together — Brooklyn Tower</div>
+        <div class="memo-sub">Reading 704 RFIs against 3,937 submittals on one timeline</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">RFIs and submittals on the same timeline</div>
+      <div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:#0098D8;"></span>RFIs</span><span class="legend-item"><span class="legend-swatch" style="background:#B3DFF2;"></span>Submittals</span></div>
+      <div class="chart-wrap" style="height:230px;"><canvas id="corrChart"></canvas></div>
+      <div class="card-note" id="corrNote"></div>
+    </div>
+
+    <div class="section-label" style="margin-top:4px;">What the two streams tell you together</div>
+    <div id="corrSignals" style="margin-bottom:1.4rem;"></div>
   </div>
 
   <!-- PANEL 6 — RISK MITIGATION -->
@@ -371,8 +418,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
       </table>
     </div>
     <div class="insight-block info" style="margin-top:1.2rem;">
-      <div class="insight-title">These recommendations sharpen as RFI data connects</div>
-      <div class="insight-body">Submittal patterns alone identify where review friction concentrates. When the Brooklyn Tower RFI history is connected, CAi cross-references RFI clusters against these same divisions to separate drawing-quality issues from contractor-submission issues &mdash; the distinction that determines whether the fix is a drawing standard or a contract term.</div>
+      <div class="insight-title">RFI data is now connected — these recommendations cross-check against it</div>
+      <div class="insight-body">Submittal patterns identify where review friction concentrates. With the Brooklyn Tower RFI history connected, CAi reads RFI clusters against these same divisions to separate drawing-quality issues from contractor-submission issues. Structural concentrates in both streams, which points the first fix toward documentation and pre-CA coordination rather than a contract term alone. See the RFI &middot; submittal signal view for the combined read.</div>
     </div>
   </div>
 
@@ -401,8 +448,8 @@ function showPanel(id,btn){
 </script>
 
 <script>
-const SHOP = {"projName": "Brooklyn Tower", "projNum": "3470", "gc": "Westbuilt", "firm": "SHoP Architects", "yrStart": 2017, "yrEnd": 2024, "metrics": {"subs": 3937, "rsubRate": 19.4, "avgReview": 29.0, "openSubs": 46, "rfis": 0, "openRFIs": 0, "avgResp": 0}, "csi": [{"CSI": "Concrete", "vol": 688, "rsub": 17.7, "review": 30.9}, {"CSI": "Electrical", "vol": 629, "rsub": 13.0, "review": 23.9}, {"CSI": "HVAC", "vol": 472, "rsub": 21.8, "review": 24.3}, {"CSI": "Plumbing", "vol": 430, "rsub": 18.4, "review": 28.4}, {"CSI": "Fire Suppression", "vol": 365, "rsub": 12.9, "review": 31.5}, {"CSI": "Openings/Glazing", "vol": 339, "rsub": 34.2, "review": 16.3}, {"CSI": "Finishes", "vol": 271, "rsub": 11.8, "review": 40.0}, {"CSI": "Metals", "vol": 252, "rsub": 29.4, "review": 44.9}, {"CSI": "Wood & Plastics", "vol": 163, "rsub": 21.5, "review": 42.0}, {"CSI": "Thermal & Moisture", "vol": 115, "rsub": 24.3, "review": 14.9}, {"CSI": "Conveying", "vol": 41, "rsub": 26.8, "review": 26.4}, {"CSI": "Specialties", "vol": 38, "rsub": 13.2, "review": 38.3}, {"CSI": "Masonry", "vol": 33, "rsub": 15.2, "review": 46.0}, {"CSI": "Earthwork", "vol": 28, "rsub": 3.6, "review": 3.3}, {"CSI": "Communications", "vol": 22, "rsub": 36.4, "review": 9.7}, {"CSI": "Other", "vol": 17, "rsub": 17.6, "review": 15.8}, {"CSI": "Electronic Safety", "vol": 14, "rsub": 42.9, "review": 15.7}, {"CSI": "Equipment", "vol": 13, "rsub": 23.1, "review": 48.2}], "actions": {"Exceptions Noted": 47.4, "For Record Only": 32.2, "Revise and Resubmit": 10.3, "Pending": 6.4, "Reviewed": 3.3, "Rejected": 0.4}, "subByType": [{"type": "Sample", "avg_review": 34.1, "count": 183, "PT": "Sample", "rsub": 21.3}, {"type": "Product Information", "avg_review": 33.6, "count": 811, "PT": "Product Information", "rsub": 16.8}, {"type": "Shop Drawing", "avg_review": 28.6, "count": 2642, "PT": "Shop Drawing", "rsub": 20.2}, {"type": "Document", "avg_review": 20.0, "count": 214, "PT": "Document", "rsub": 16.4}, {"type": "Plans", "avg_review": 18.2, "count": 37, "PT": "Plans", "rsub": 13.5}, {"type": "Other", "avg_review": 16.2, "count": 5, "PT": "Other", "rsub": 20.0}], "reviewers": [{"ReviewerName": "Carncross, Scott", "total": 4026, "rsub": 15.2, "avg_review": 33.5}, {"ReviewerName": "Liang, Anthony", "total": 2329, "rsub": 2.9, "avg_review": 23.3}, {"ReviewerName": "Richards, Sean", "total": 914, "rsub": 7.4, "avg_review": 28.2}, {"ReviewerName": "Padovano, Carmine", "total": 659, "rsub": 9.0, "avg_review": 13.2}, {"ReviewerName": "Pun, Johnson", "total": 451, "rsub": 14.6, "avg_review": 32.2}, {"ReviewerName": "Wong, Tim", "total": 361, "rsub": 14.7, "avg_review": 13.8}, {"ReviewerName": "Wilmers, Markus", "total": 249, "rsub": 26.5, "avg_review": 10.3}, {"ReviewerName": "Cassel, Liana", "total": 240, "rsub": 3.8, "avg_review": 37.4}], "annual": [{"year": 2017, "rfis": 0, "subs": 1}, {"year": 2018, "rfis": 0, "subs": 2}, {"year": 2019, "rfis": 0, "subs": 546}, {"year": 2020, "rfis": 0, "subs": 1350}, {"year": 2021, "rfis": 0, "subs": 1102}, {"year": 2022, "rfis": 0, "subs": 637}, {"year": 2023, "rfis": 0, "subs": 248}, {"year": 2024, "rfis": 0, "subs": 43}], "peakMonth": 39, "peakVol": 175};
-const PRAXIS = {rsub:10.8, review:14.6};
+const SHOP = {"projName": "Brooklyn Tower", "projNum": "3470", "gc": "Westbuilt", "firm": "SHoP Architects", "yrStart": 2017, "yrEnd": 2024, "metrics": {"subs": 3937, "rsubRate": 19.4, "avgReview": 29.0, "openSubs": 46, "rfis": 704, "openRFIs": 17, "avgResp": 16.1}, "csi": [{"CSI": "Concrete", "vol": 688, "rsub": 17.7, "review": 30.9}, {"CSI": "Electrical", "vol": 629, "rsub": 13.0, "review": 23.9}, {"CSI": "HVAC", "vol": 472, "rsub": 21.8, "review": 24.3}, {"CSI": "Plumbing", "vol": 430, "rsub": 18.4, "review": 28.4}, {"CSI": "Fire Suppression", "vol": 365, "rsub": 12.9, "review": 31.5}, {"CSI": "Openings/Glazing", "vol": 339, "rsub": 34.2, "review": 16.3}, {"CSI": "Finishes", "vol": 271, "rsub": 11.8, "review": 40.0}, {"CSI": "Metals", "vol": 252, "rsub": 29.4, "review": 44.9}, {"CSI": "Wood & Plastics", "vol": 163, "rsub": 21.5, "review": 42.0}, {"CSI": "Thermal & Moisture", "vol": 115, "rsub": 24.3, "review": 14.9}, {"CSI": "Conveying", "vol": 41, "rsub": 26.8, "review": 26.4}, {"CSI": "Specialties", "vol": 38, "rsub": 13.2, "review": 38.3}, {"CSI": "Masonry", "vol": 33, "rsub": 15.2, "review": 46.0}, {"CSI": "Earthwork", "vol": 28, "rsub": 3.6, "review": 3.3}, {"CSI": "Communications", "vol": 22, "rsub": 36.4, "review": 9.7}, {"CSI": "Other", "vol": 17, "rsub": 17.6, "review": 15.8}, {"CSI": "Electronic Safety", "vol": 14, "rsub": 42.9, "review": 15.7}, {"CSI": "Equipment", "vol": 13, "rsub": 23.1, "review": 48.2}], "actions": {"Exceptions Noted": 47.4, "For Record Only": 32.2, "Revise and Resubmit": 10.3, "Pending": 6.4, "Reviewed": 3.3, "Rejected": 0.4}, "subByType": [{"type": "Sample", "avg_review": 34.1, "count": 183, "PT": "Sample", "rsub": 21.3}, {"type": "Product Information", "avg_review": 33.6, "count": 811, "PT": "Product Information", "rsub": 16.8}, {"type": "Shop Drawing", "avg_review": 28.6, "count": 2642, "PT": "Shop Drawing", "rsub": 20.2}, {"type": "Document", "avg_review": 20.0, "count": 214, "PT": "Document", "rsub": 16.4}, {"type": "Plans", "avg_review": 18.2, "count": 37, "PT": "Plans", "rsub": 13.5}, {"type": "Other", "avg_review": 16.2, "count": 5, "PT": "Other", "rsub": 20.0}], "reviewers": [{"ReviewerName": "Carncross, Scott", "total": 4026, "rsub": 15.2, "avg_review": 33.5}, {"ReviewerName": "Liang, Anthony", "total": 2329, "rsub": 2.9, "avg_review": 23.3}, {"ReviewerName": "Richards, Sean", "total": 914, "rsub": 7.4, "avg_review": 28.2}, {"ReviewerName": "Padovano, Carmine", "total": 659, "rsub": 9.0, "avg_review": 13.2}, {"ReviewerName": "Pun, Johnson", "total": 451, "rsub": 14.6, "avg_review": 32.2}, {"ReviewerName": "Wong, Tim", "total": 361, "rsub": 14.7, "avg_review": 13.8}, {"ReviewerName": "Wilmers, Markus", "total": 249, "rsub": 26.5, "avg_review": 10.3}, {"ReviewerName": "Cassel, Liana", "total": 240, "rsub": 3.8, "avg_review": 37.4}], "annual": [{"year": 2017, "subs": 1, "rfis": 0}, {"year": 2018, "subs": 2, "rfis": 0}, {"year": 2019, "subs": 546, "rfis": 172}, {"year": 2020, "subs": 1350, "rfis": 161}, {"year": 2021, "subs": 1102, "rfis": 132}, {"year": 2022, "subs": 637, "rfis": 181}, {"year": 2023, "subs": 248, "rfis": 48}, {"year": 2024, "subs": 43, "rfis": 10}], "peakMonth": 39, "peakVol": 175, "rfi": {"metrics": {"rfis": 704, "avgResp": 16.1, "medResp": 7.0, "openRFIs": 17, "lateRFIs": 254, "latePct": 36.1}, "annual": [{"year": 2019, "rfis": 172, "resp": 15.5}, {"year": 2020, "rfis": 161, "resp": 15.5}, {"year": 2021, "rfis": 132, "resp": 14.1}, {"year": 2022, "rfis": 181, "resp": 17.6}, {"year": 2023, "rfis": 48, "resp": 20.0}, {"year": 2024, "rfis": 10, "resp": 18.6}], "disc": [{"disc": "General/Other", "count": 348, "resp": 16.6}, {"disc": "Structural", "count": 180, "resp": 16.2}, {"disc": "Interiors/Finishes", "count": 76, "resp": 10.0}, {"disc": "MEP", "count": 52, "resp": 16.5}, {"disc": "Envelope/Facade", "count": 31, "resp": 19.8}, {"disc": "Roofing", "count": 17, "resp": 24.6}]}};
+const PRAXIS = {rsub:10.8, review:14.6, resp:7.2};
 
 </script>
 
@@ -416,14 +463,17 @@ function colByRsub(v){return v>22?RED:v>15?AMBER:GREEN;}
 function colByReview(v){return v>30?RED:v>22?AMBER:GREEN;}
 function ib(cls,title,body){return '<div class="insight-block '+cls+'"><div class="insight-title">'+title+'</div><div class="insight-body">'+body+'</div></div>';}
 
-// Annual chart
+// Annual chart (RFIs + submittals)
 (function(){
   var data=SHOP.annual;
   new Chart(document.getElementById('annualChart'),{type:'bar',
-    data:{labels:data.map(function(d){return d.year.toString();}),datasets:[{data:data.map(function(d){return d.subs;}),backgroundColor:BLUEL,borderRadius:4,borderSkipped:false}]},
+    data:{labels:data.map(function(d){return d.year.toString();}),datasets:[
+      {label:'RFIs',data:data.map(function(d){return d.rfis;}),backgroundColor:BLUE,borderRadius:4,borderSkipped:false},
+      {label:'Submittals',data:data.map(function(d){return d.subs;}),backgroundColor:BLUEL,borderRadius:4,borderSkipped:false}
+    ]},
     options:baseOpts});
   var peak=data.reduce(function(a,b){return b.subs>a.subs?b:a;});
-  document.getElementById('annualNote').textContent='Submittal volume peaked in '+peak.year+' ('+peak.subs.toLocaleString()+' submittals), consistent with the core construction phase. The CA load curve is the shape of the project itself.';
+  document.getElementById('annualNote').textContent='CA load peaked in '+peak.year+' ('+peak.subs.toLocaleString()+' submittals, '+peak.rfis+' RFIs), consistent with the core construction phase. The curve is the shape of the project itself.';
 })();
 
 // CSI volume chart (top 10)
@@ -567,6 +617,78 @@ function ib(cls,title,body){return '<div class="insight-block '+cls+'"><div clas
     return '<tr><td><span style="font-weight:500;color:var(--navy);font-size:12px;">'+p.c.CSI+'</span></td><td style="font-size:11px;color:var(--charcoal);">'+p.pattern+'</td><td style="font-size:11px;color:var(--charcoal);">'+p.action+'</td><td class="right"><span class="badge '+pb+'">'+p.pri+'</span></td></tr>';
   }).join('');
   document.getElementById('mitigationBody').innerHTML=rows;
+})();
+
+// ── RFI HEALTH PANEL ───────────────────────────────────────────
+(function(){
+  if(!SHOP.rfi)return;
+  var r=SHOP.rfi, m=r.metrics;
+  document.getElementById('rm-total').textContent=m.rfis.toLocaleString();
+  document.getElementById('rm-resp').innerHTML=m.avgResp+'<span class="m-unit">d</span>';
+  document.getElementById('rm-med').textContent='Median '+m.medResp+'d';
+  document.getElementById('rm-late').innerHTML=Math.round(m.latePct)+'<span class="m-unit">%</span>';
+  document.getElementById('rm-latecount').textContent=m.lateRFIs.toLocaleString()+' of '+m.rfis.toLocaleString()+' past Return By';
+  document.getElementById('rm-open').textContent=m.openRFIs;
+
+  // annual dual-axis chart
+  var a=r.annual;
+  new Chart(document.getElementById('rfiAnnualChart'),{type:'bar',
+    data:{labels:a.map(function(x){return x.year.toString();}),datasets:[
+      {type:'bar',label:'RFIs',data:a.map(function(x){return x.rfis;}),backgroundColor:BLUE,borderRadius:4,borderSkipped:false,yAxisID:'y'},
+      {type:'line',label:'Avg response',data:a.map(function(x){return x.resp;}),borderColor:AMBER,backgroundColor:AMBER,tension:0.3,pointRadius:3,yAxisID:'y1'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:baseOpts.plugins.tooltip},
+      scales:{x:baseScale,y:{...baseScale,position:'left',title:{display:true,text:'RFIs',color:TEXT,font:{size:10}}},
+      y1:{...baseScale,position:'right',grid:{display:false},title:{display:true,text:'Days',color:TEXT,font:{size:10}},ticks:{...baseScale.ticks,callback:function(v){return v+'d';}}}}}});
+  var worst=a.reduce(function(x,y){return y.resp>x.resp?y:x;});
+  document.getElementById('rfiAnnualNote').textContent='Response time drifted upward as the project wound down — '+worst.year+' RFIs averaged '+worst.resp+' days. Late-project RFIs tend to be the thorniest, and the data shows it.';
+
+  // discipline bars
+  var disc=r.disc.slice(); var maxC=disc[0].count;
+  document.getElementById('rfiDiscRows').innerHTML=disc.map(function(d){
+    var bc=d.resp>20?'badge-risk':d.resp>14?'badge-warn':'badge-ok';
+    return '<div class="bar-row"><div class="bar-label" style="width:140px;">'+d.disc+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(d.count/maxC*100)+'%;background:#0098D8;"></div></div><div class="bar-val">'+d.count+'</div><span class="bar-badge '+bc+'">'+d.resp+'d</span></div>';
+  }).join('');
+
+  // RFI signals
+  var structural=disc.find(function(d){return d.disc==='Structural';});
+  var roof=disc.find(function(d){return d.disc==='Roofing';});
+  var env=disc.find(function(d){return d.disc==='Envelope/Facade';});
+  var blocks='';
+  blocks+=ib('risk','36% of RFIs were answered after their Return By date',
+    m.lateRFIs.toLocaleString()+' of '+m.rfis.toLocaleString()+' RFIs cleared review past the date the GC requested. The mean response of '+m.avgResp+' days against a '+m.medResp+'-day median says the same thing a different way: most RFIs turn fast, but a long tail of slow ones drags the average and shows up as schedule friction. The lever here is the tail, not the median.');
+  if(structural){blocks+=ib('warn','Structural is the largest identifiable RFI cluster ('+structural.count+' RFIs, '+structural.resp+'d avg)',
+    'Structural questions are the single biggest discipline bucket on Brooklyn Tower and turn slower than the project median. This is the same division that leads submittal volume, which is the pattern worth pulling on — see the RFI · submittal signal view.');}
+  if(env||roof){var slow=(roof&&(!env||roof.resp>env.resp))?roof:env;
+    blocks+=ib('info',slow.disc+' RFIs carry the longest response cycle at '+slow.resp+' days',
+    'Envelope and roofing questions are low in count but high in turnaround time, typical of detail-heavy scope that needs consultant input to answer. Flagging these for expedited routing would trim the response tail without adding review capacity.');}
+  document.getElementById('rfiSignals').innerHTML=blocks;
+})();
+
+// ── RFI · SUBMITTAL CORRELATION PANEL ──────────────────────────
+(function(){
+  if(!SHOP.rfi)return;
+  var data=SHOP.annual.filter(function(d){return d.rfis>0||d.subs>0;});
+  new Chart(document.getElementById('corrChart'),{
+    data:{labels:data.map(function(d){return d.year.toString();}),datasets:[
+      {type:'line',label:'RFIs',data:data.map(function(d){return d.rfis;}),borderColor:BLUE,backgroundColor:'rgba(0,152,216,0.08)',fill:true,tension:0.3,pointRadius:3},
+      {type:'line',label:'Submittals',data:data.map(function(d){return d.subs;}),borderColor:BLUEL,backgroundColor:'rgba(179,223,242,0.18)',fill:true,tension:0.3,pointRadius:3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:baseOpts.plugins.tooltip},scales:{x:baseScale,y:baseScale}}});
+
+  // find peak years
+  var subPeak=data.reduce(function(a,b){return b.subs>a.subs?b:a;});
+  var rfiPeak=data.reduce(function(a,b){return b.rfis>a.rfis?b:a;});
+  document.getElementById('corrNote').textContent='Submittals peaked in '+subPeak.year+', RFIs in '+rfiPeak.year+'. Reading the two curves together separates the project\'s question load from its documentation load — they do not always move in step.';
+
+  var blocks='';
+  blocks+=ib('info','RFIs and submittals are two views of the same coordination load',
+    'Brooklyn Tower generated 704 RFIs and 3,937 submittals over the same period. A submittal that resubmits and an RFI that asks the same underlying question are often the same coordination gap showing up in two systems. Seen on one timeline, the clusters point to where design intent and field reality diverged.');
+  blocks+=ib('warn','Structural leads both streams — that convergence is the signal',
+    'Structural is the heaviest CSI division by submittal volume and the largest identifiable RFI cluster. When questions and packages concentrate in the same discipline, it points to a documentation or coordination gap in that scope rather than isolated field issues. On the next tower, that is where a pre-CA coordination investment would pay back first.');
+  blocks+=ib('good','This is the view that compounds as SHoP connects more projects',
+    'On one project the RFI · submittal relationship is a read on Brooklyn Tower. Across a portfolio, CAi learns which early-CA signals precede late-phase RFI spikes, so the pattern becomes predictive rather than just descriptive. The structure is here; it sharpens with every connected job.');
+  document.getElementById('corrSignals').innerHTML=blocks;
 })();
 </script>
 </body>
